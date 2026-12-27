@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[${forge},)"
+license="BSD-3-Clause"
+issueTrackerURL="https://github.com/EnscriptDev/Apocalyptic-Tables/issues"
+
+[[mods]]
+modId="apocalyptictables"
+version="${version}"
+displayName="Apocalyptic Tables"
+logoFile="icon.png"
+displayURL="https://github.com/EnscriptDev/Apocalyptic-Tables"
+authors="William Zhang"
+displayTest="IGNORE_SERVER_VERSION"
+description="Adds weapons, ammunition, medical supplies and tools from your installed mods to survival loot."
+
+[[dependencies.apocalyptictables]]
+modId="forge"
+mandatory=true
+versionRange="[${forge},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.apocalyptictables]]
+modId="minecraft"
+mandatory=true
+versionRange="[${mc}]"
+ordering="NONE"
+side="BOTH"

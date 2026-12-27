@@ -1,0 +1,87 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+def mc = providers.gradleProperty('mc').getOrElse('1.20.1')
+def target = [
+    '1.18.2': [forge: '40.3.0', pack: 8, tacz: 'YRMiwS2O'],
+    '1.19.2': [forge: '43.5.0', pack: 9, tacz: 'OwAKV8JE'],
+    '1.20.1': [forge: '47.4.32', pack: 15, tacz: 'AZ6eoM0j']
+][mc]
+if (!target) throw new GradleException("Unsupported Minecraft version: $mc")
+
+group = 'dev.enscript.apocalyptictables'
+version = '1.0.0'
+base.archivesName = "apocalyptic-tables-forge-${mc}"
+layout.buildDirectory = file("build/$mc")
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+sourceSets.main.java.srcDir(mc == '1.18.2' ? 'src/forge40/java' : 'src/forge43plus/java')
+sourceSets {
+    gameTest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+minecraft {
+    mappings channel: 'official', version: mc
+    runs {
+        gameTestServer {
+            workingDirectory project.file("run/$mc")
+            property 'forge.logging.console.level', 'info'
+            property 'apocalyptictables.testTacz', project.hasProperty('withTacz').toString()
+            if (project.hasProperty('withTacz')) {
+                property 'mixin.env.remapRefMap', 'true'
+                property 'mixin.env.refMapRemappingFile', project.file("build/$mc/createSrgToMcp/output.srg").absolutePath
+            }
+            mods {
+                apocalyptictables {
+                    source sourceSets.main
+                    source sourceSets.gameTest
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeVersion 'maven.modrinth', 'timeless-and-classics-zero', target.tacz }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${mc}-${target.forge}"
+    def tacz = "maven.modrinth:timeless-and-classics-zero:${target.tacz}"
+    compileOnly tacz
+    if (project.hasProperty('withTacz')) runtimeOnly fg.deobf(tacz)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+
+processResources {
+    def properties = [mc: mc, forge: target.forge.tokenize('.')[0], pack: target.pack, version: version]
+    inputs.properties properties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) { expand properties }
+}
+
+jar {
+    from 'LICENSE'
+    finalizedBy 'reobfJar'
+}
+
+test { useJUnitPlatform() }
+
+// The only launch target is a headless test server.
+tasks.matching { it.name in ['downloadAssets', 'extractNatives'] }.configureEach { enabled = false }
+
+// Some Forge versions exit normally after a mod fails to load.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doLast {
+        if (!file("run/$mc/logs/latest.log").text.contains('required tests passed')) {
+            throw new GradleException("GameTests did not finish. See run/$mc/logs/latest.log")
+        }
+    }
+}

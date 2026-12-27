@@ -1,5 +1,6 @@
 package dev.enscript.apocalyptictables;
 
+import com.electronwill.nightconfig.core.CommentedConfig;
 import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
@@ -11,6 +12,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.config.ConfigTracker;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -20,6 +23,22 @@ import net.minecraftforge.registries.ForgeRegistries;
 public class LootGameTest {
     @GameTest(template = "bastion/mobs/empty")
     public static void lootNewChests(GameTestHelper helper) {
+        // Forge saves tier changes immediately and reuses the file on the next server run.
+        var original = ConfigTracker.INSTANCE.configSets().get(ModConfig.Type.COMMON).stream()
+                .filter(config -> config.getSpec() == Settings.COMMON).findFirst().orElseThrow().getConfigData();
+        var defaults = CommentedConfig.inMemory();
+        Settings.COMMON.correct(defaults);
+        try {
+            Settings.COMMON.setConfig(defaults);
+            checkLoot(helper);
+        } finally {
+            Settings.COMMON.setConfig(original);
+        }
+        helper.succeed();
+    }
+
+    private static void checkLoot(GameTestHelper helper) {
+        if (Settings.ABUNDANCE.get() != Abundance.ABUNDANT) helper.fail("Expected Abundant by default");
         boolean tacz = Boolean.getBoolean("apocalyptictables.testTacz");
         boolean gear = Boolean.getBoolean("apocalyptictables.testGear");
         boolean medicine = Boolean.getBoolean("apocalyptictables.testMedicine");
@@ -66,27 +85,22 @@ public class LootGameTest {
         chest.unpackLootTable(null);
         if (!medicine && chest.countItem(Items.GHAST_TEAR) < 2) helper.fail("Missing vanilla chest bonus");
 
-        try {
-            Settings.ABUNDANCE.set(Abundance.OFF);
+        Settings.ABUNDANCE.set(Abundance.OFF);
+        chest.clearContent();
+        chest.setLootTable(table, 82L);
+        chest.unpackLootTable(null);
+        if (chest.countItem(Items.PAPER) != 1) helper.fail("Off removed the original loot");
+        for (int i = 0; i < chest.getContainerSize(); i++) {
+            var stack = chest.getItem(i);
+            if (!stack.isEmpty() && !stack.is(Items.PAPER)) helper.fail("Off still generated bonuses");
+        }
+        if (coverage != null) {
+            Settings.ABUNDANCE.set(Abundance.SURPLUS);
             chest.clearContent();
             chest.setLootTable(table, 82L);
             chest.unpackLootTable(null);
-            if (chest.countItem(Items.PAPER) != 1) helper.fail("Off removed the original loot");
-            for (int i = 0; i < chest.getContainerSize(); i++) {
-                var stack = chest.getItem(i);
-                if (!stack.isEmpty() && !stack.is(Items.PAPER)) helper.fail("Off still generated bonuses");
-            }
-            chest.clearContent();
-            if (coverage != null) {
-                Settings.ABUNDANCE.set(Abundance.SURPLUS);
-                chest.setLootTable(table, 82L);
-                chest.unpackLootTable(null);
-                coverage.verifySurplus(helper, chest);
-            }
-        } finally {
-            Settings.ABUNDANCE.set(Abundance.ABUNDANT);
+            coverage.verifySurplus(helper, chest);
         }
-        helper.succeed();
     }
 
     private static void checkOtherMods(GameTestHelper helper, ChestBlockEntity chest, Set<String> seen) {

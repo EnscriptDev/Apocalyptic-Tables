@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "Apocalyptic Tables survival loot",
+    "pack_format": ${pack}
+  }
+}

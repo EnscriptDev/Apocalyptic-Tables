@@ -1,5 +1,8 @@
 package dev.enscript.apocalyptictables;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -13,13 +16,25 @@ import net.minecraftforge.registries.ForgeRegistries;
 final class ItemCatalog {
     static SupplyPool<Supplier<ItemStack>> load() {
         var pool = new SupplyPool<Supplier<ItemStack>>();
+        var ammo = new HashMap<String, List<Supplier<ItemStack>>>();
         boolean autoDetect = Settings.AUTO_DETECT.get();
         for (var entry : ForgeRegistries.ITEMS.getEntries()) {
             var id = entry.getKey().location();
             Item item = entry.getValue();
             Category category = Category.classify(id.getNamespace(), id.getPath(), tags(item),
                     autoDetect && !(item instanceof BlockItem));
-            if (category != null) pool.add(category, item::getDefaultInstance);
+            if (category == null) continue;
+            Supplier<ItemStack> stack = item::getDefaultInstance;
+            if (category == Category.FIREARMS || category == Category.AMMO) {
+                // The registry may list a gun before its mod's ammunition.
+                var rounds = ammo.computeIfAbsent(id.getNamespace(), key -> new ArrayList<>());
+                if (category == Category.FIREARMS) {
+                    pool.addGun(stack, rounds);
+                    continue;
+                }
+                rounds.add(stack);
+            }
+            pool.add(category, stack);
         }
 
         if (Settings.TACZ.get() && ModList.get().isLoaded("tacz")) TaczItems.addTo(pool);

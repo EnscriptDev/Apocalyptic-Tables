@@ -1,0 +1,14 @@
+{
+  "apocalyptictables.title": "Loot abundance",
+  "apocalyptictables.scope": "Single-player worlds",
+  "apocalyptictables.off": "Off",
+  "apocalyptictables.off.hint": "Keep the original loot.",
+  "apocalyptictables.scarce": "Scarce",
+  "apocalyptictables.scarce.hint": "Occasional supplies and small ammo stacks.",
+  "apocalyptictables.stocked": "Stocked",
+  "apocalyptictables.stocked.hint": "Frequent supplies and 16–32 rounds.",
+  "apocalyptictables.abundant": "Abundant",
+  "apocalyptictables.abundant.hint": "Common guns and 32–64 rounds.",
+  "apocalyptictables.surplus": "Surplus",
+  "apocalyptictables.surplus.hint": "Up to two guns and three ammo stacks."
+}

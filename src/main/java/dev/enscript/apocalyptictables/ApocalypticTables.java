@@ -33,10 +33,13 @@ public final class ApocalypticTables {
         MinecraftForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> {
             if (event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) catalog = null;
         });
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Settings.COMMON);
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Settings.SPEC);
     }
 
     static void addSupplies(List<ItemStack> loot, LootContext context) {
+        var tier = Settings.ABUNDANCE.get();
+        if (tier == Abundance.OFF) return;
         var table = context.getQueriedLootTableId();
         String path = table.getPath();
         if (Settings.EXCLUDED.get().contains(table.toString())) return;
@@ -55,23 +58,18 @@ public final class ApocalypticTables {
         }
 
         var random = context.getRandom();
-        if (chance == 0 || random.nextInt(100) >= chance) return;
+        if (chance == 0 || random.nextInt(100) >= tier.chance(chance)) return;
         int space = container ? capacity(context) - loot.size() : 1;
         if (space <= 0) return;
 
         var pool = catalog;
         if (pool == null) catalog = pool = ItemCatalog.load();
-        var picks = container ? pool.chest(random::nextInt, Settings.FIREARMS.get(), space)
+        var picks = container ? pool.chest(random::nextInt, Settings.FIREARMS.get(), space, tier)
                               : pool.single(random::nextInt);
         for (var pick : picks) {
             ItemStack stack = pick.item().get();
             if (stack.isEmpty()) continue;
-            int count = switch (pick.category()) {
-                case AMMO -> 32 + random.nextInt(33);
-                case MEDICINE -> 2 + random.nextInt(3);
-                default -> 1;
-            };
-            stack.setCount(Math.min(count, stack.getMaxStackSize()));
+            stack.setCount(tier.count(pick.category(), stack.getMaxStackSize(), random::nextInt));
             loot.add(stack);
         }
     }

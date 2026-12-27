@@ -5,6 +5,7 @@ import com.tacz.guns.api.item.builder.AmmoItemBuilder;
 import com.tacz.guns.api.item.builder.GunItemBuilder;
 import com.tacz.guns.api.item.gun.GunItemManager;
 import java.util.HashMap;
+import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +32,8 @@ final class TaczItems {
 
             pool.addGun(() -> GunItemBuilder.create().setId(id)
                     .setFireMode(data.getFireModeSet().get(0))
-                    .setAmmoCount(data.getAmmoAmount()).setAmmoInBarrel(true).build(), ammo.get(data.getAmmoId()));
+                    .setAmmoCount(data.getAmmoAmount()).setAmmoInBarrel(true).build(),
+                    List.of(ammo.get(data.getAmmoId())));
         }
     }
 }

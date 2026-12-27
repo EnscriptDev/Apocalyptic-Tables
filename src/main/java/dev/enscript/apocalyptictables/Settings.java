@@ -5,6 +5,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 final class Settings {
+    static final ForgeConfigSpec COMMON;
+    static final ForgeConfigSpec.EnumValue<Abundance> ABUNDANCE;
+
+    static {
+        var common = new ForgeConfigSpec.Builder();
+        ABUNDANCE = common.comment("Loot abundance for hosted worlds.").defineEnum("abundance", Abundance.ABUNDANT);
+        COMMON = common.build();
+    }
+
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
     static final ForgeConfigSpec.IntValue CONTAINERS = percent("containerChance", 100,

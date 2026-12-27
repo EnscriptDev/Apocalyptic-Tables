@@ -30,6 +30,11 @@ jobs:
         run: ./gradlew -Pmc="$MC" build runGameTestServer
       - name: Test with TaCZ
         run: ./gradlew -Pmc="$MC" -PwithTacz runGameTestServer
+      - name: Test other mods
+        run: ./gradlew -Pmc="$MC" -PwithGear runGameTestServer
+      - name: Test guns and medical mods together
+        if: matrix.minecraft == '1.20.1'
+        run: ./gradlew -Pmc="$MC" -PwithGear -PwithTacz runGameTestServer
       - uses: actions/upload-artifact@v7
         with:
           name: apocalyptic-tables-forge-${{ matrix.minecraft }}

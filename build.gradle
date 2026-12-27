@@ -4,9 +4,9 @@ plugins {
 
 def mc = providers.gradleProperty('mc').getOrElse('1.20.1')
 def target = [
-    '1.18.2': [forge: '40.3.0', pack: 8, tacz: 'YRMiwS2O'],
-    '1.19.2': [forge: '43.5.0', pack: 9, tacz: 'OwAKV8JE'],
-    '1.20.1': [forge: '47.4.32', pack: 15, tacz: 'AZ6eoM0j']
+    '1.18.2': [forge: '40.3.0', pack: 8, tacz: 'YRMiwS2O', gwr: 'Xm78hu7r'],
+    '1.19.2': [forge: '43.5.0', pack: 9, tacz: 'OwAKV8JE', gwr: '3LTKqzfc'],
+    '1.20.1': [forge: '47.4.32', pack: 15, tacz: 'AZ6eoM0j', gwr: 'hFRoX7f5']
 ][mc]
 if (!target) throw new GradleException("Unsupported Minecraft version: $mc")
 
@@ -31,6 +31,8 @@ minecraft {
             workingDirectory project.file("run/$mc")
             property 'forge.logging.console.level', 'info'
             property 'apocalyptictables.testTacz', project.hasProperty('withTacz').toString()
+            property 'apocalyptictables.testGear', project.hasProperty('withGear').toString()
+            property 'apocalyptictables.testMedicine', (project.hasProperty('withGear') && mc == '1.20.1').toString()
             if (project.hasProperty('withTacz')) {
                 property 'mixin.env.remapRefMap', 'true'
                 property 'mixin.env.refMapRemappingFile', project.file("build/$mc/createSrgToMcp/output.srg").absolutePath
@@ -48,7 +50,7 @@ minecraft {
 repositories {
     maven {
         url = 'https://api.modrinth.com/maven'
-        content { includeVersion 'maven.modrinth', 'timeless-and-classics-zero', target.tacz }
+        content { includeGroup 'maven.modrinth' }
     }
 }
 
@@ -57,6 +59,13 @@ dependencies {
     def tacz = "maven.modrinth:timeless-and-classics-zero:${target.tacz}"
     compileOnly tacz
     if (project.hasProperty('withTacz')) runtimeOnly fg.deobf(tacz)
+    if (project.hasProperty('withGear')) {
+        runtimeOnly fg.deobf("maven.modrinth:guns-without-roses:${target.gwr}")
+        if (mc == '1.20.1') {
+            runtimeOnly fg.deobf('maven.modrinth:medical-remedies:hnis3rbN')
+            runtimeOnly fg.deobf('maven.modrinth:deltasmedkit:PgVo5a4h')
+        }
+    }
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }

@@ -14,10 +14,10 @@ class SupplyPoolTest {
     void prioritizesMatchingAmmoAndDoesNotRepeatASoleCaliber() {
         var pool = new SupplyPool<String>();
         pool.add(AMMO, "12g");
-        pool.addGun("shotgun", "12g");
+        pool.addGun("shotgun", List.of("12g"));
         pool.add(MEDICINE, "bandage");
         for (int space = 0; space <= 4; space++) {
-            var picks = pool.chest(bound -> 0, 100, space);
+            var picks = pool.chest(bound -> 0, 100, space, Abundance.ABUNDANT);
             var items = picks.stream().map(SupplyPool.Pick::item).toList();
             assertEquals(switch (space) {
                 case 0 -> List.of();
@@ -31,7 +31,7 @@ class SupplyPoolTest {
     @Test
     void largeGunPacksDoNotCrowdOutOtherFinds() {
         var pool = new SupplyPool<String>();
-        for (int i = 0; i < 200; i++) pool.addGun("rifle" + i, "common");
+        for (int i = 0; i < 200; i++) pool.addGun("rifle" + i, List.of("common"));
         for (var caliber : List.of("a", "common", "b", "c")) pool.add(AMMO, caliber);
         pool.add(MEDICINE, "medkit");
         pool.add(TOOLS, "flashlight");
@@ -39,7 +39,7 @@ class SupplyPoolTest {
         var random = new Random(5143);
         var counts = new HashMap<String, Integer>();
         for (int i = 0; i < 12000; i++) {
-            var picks = pool.chest(random::nextInt, 100, 27);
+            var picks = pool.chest(random::nextInt, 100, 27, Abundance.ABUNDANT);
             assertEquals(FIREARMS, picks.get(0).category());
             assertEquals("common", picks.get(1).item());
             assertEquals("medkit", picks.get(2).item());

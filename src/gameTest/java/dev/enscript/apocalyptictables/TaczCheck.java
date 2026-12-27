@@ -50,4 +50,19 @@ final class TaczCheck {
             if (!seenGuns.contains(gun.getKey())) helper.fail("Missing gun " + gun.getKey());
         }
     }
+
+    void verifySurplus(GameTestHelper helper, Container chest) {
+        var guns = new HashSet<ResourceLocation>();
+        var ammo = new HashSet<ResourceLocation>();
+        for (int i = 0; i < chest.getContainerSize(); i++) {
+            var stack = chest.getItem(i);
+            if (stack.getItem() instanceof IGun gun) guns.add(gun.getGunId(stack));
+            if (stack.getItem() instanceof IAmmo item) ammo.add(item.getAmmoId(stack));
+        }
+        if (guns.size() != 2 || ammo.size() != 3) helper.fail("Missing surplus weapons or ammo");
+        for (var gun : guns) {
+            var data = TimelessAPI.getCommonGunIndex(gun).orElseThrow().getGunData();
+            if (!ammo.contains(data.getAmmoId())) helper.fail("Missing ammo for " + gun);
+        }
+    }
 }

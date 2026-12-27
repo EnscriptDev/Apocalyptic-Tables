@@ -5,13 +5,14 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 enum Category {
-    FIREARMS("firearms", "guns", "pistol|rifle|shotgun|smg|revolver|carbine|musket|machine_?gun|handgun|sniper",
+    FIREARMS("firearms", "guns", "pistol|rifle|shotgun|smg|revolver|carbine|musket|machine_?gun|handgun|sniper|gatling|gun",
             "bow", "crossbow"),
     AMMO("ammo", "ammunition", "ammo|ammunition|bullets?|cartridges?|shotgun_shells?|buckshot|slug|rounds?"
             + "|(?:ammo|bullet|shell)_[0-9][0-9a-z.]*|^[0-9]+mm|^[0-9]+x[0-9]+(?:mm)?",
             "arrow", "spectral_arrow"),
-    MEDICINE("medicine", "bandages", "med_?kit|medical_?kit|med_?pack|first_?aid(_?kit)?|bandage|plaster|morphine"
-            + "|painkillers?|antibiotics|suture_?kit|blood_?bag|trauma_?kit|tourniquet|splint",
+    MEDICINE("medicine", "bandages", "med_?kit|medical_?kit|med_?pack|first_?aid(_?kit)?|bandages?|plaster|morphine"
+            + "|painkillers?|antibiotics|suture_?kit|blood_?bag|trauma_?kit|tourniquet|splint|stimpack|band_?aid"
+            + "|medical_bag|pain_pills|antibiotic_pills|adrenaline_syringe|morphine_syringe",
             "golden_apple", "honey_bottle"),
     WEAPONS("weapons", "tools/swords", "machete|knife|katana|crowbar|baseball_bat|spear|dagger|sword|hatchet",
             "iron_sword", "diamond_sword", "trident"),
@@ -39,6 +40,10 @@ enum Category {
         if (!autoDetect || namespace.equals("minecraft") || path.contains("creative") || path.contains("debug")
                 || path.startsWith("empty") || path.startsWith("broken_") || path.startsWith("spent_")) return null;
 
+        if (tags.contains("gunswithoutroses:gun")) return FIREARMS;
+        if (tags.contains("gunswithoutroses:bullet")) return AMMO;
+        if (tags.contains("marbledsfirstaid:firstaiditems") || tags.contains("marbledsfirstaid:medicines")
+                || tags.contains("marbledsfirstaid:pills")) return MEDICINE;
         for (Category category : values()) {
             if (category.sharedTags.stream().anyMatch(tags::contains)) return category;
         }
